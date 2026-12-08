@@ -62,9 +62,17 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# Configure storage backend based on AWS credentials availability
-if all([os.getenv('AWS_ACCESS_KEY'), os.getenv('AWS_SECRET_KEY'),
-        os.getenv('AWS_BUCKET_NAME'), os.getenv('AWS_REGION_NAME')]):
+import sys
+
+# Tests always use local file storage, whatever the environment says.
+TESTING = 'test' in sys.argv
+
+AWS_STORAGE_CONFIGURED = all([
+    os.getenv('AWS_ACCESS_KEY'), os.getenv('AWS_SECRET_KEY'),
+    os.getenv('AWS_BUCKET_NAME'), os.getenv('AWS_REGION_NAME'),
+])
+
+if AWS_STORAGE_CONFIGURED and not TESTING:
     # Use S3 storage if AWS credentials are configured
     STORAGES = {
         "default": {
