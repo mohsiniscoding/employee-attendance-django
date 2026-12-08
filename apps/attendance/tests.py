@@ -7,6 +7,8 @@ from unittest.mock import patch
 from io import BytesIO
 from PIL import Image
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
+from datetime import timedelta
 import json
 
 from apps.employee.models import Employee
@@ -245,12 +247,72 @@ class AttendanceViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.content)
         self.assertTrue(data['success'])
-        self.assertEqual(data['message'], 'Attendance marked')
+        self.assertEqual(data['message'], 'Checked in successfully')
+        self.assertEqual(data['status'], Attendance.Status.CHECK_IN)
 
-        # Verify attendance was created
-        self.assertTrue(
-            Attendance.objects.filter(employee=employee).exists()
+        # Verify attendance was created as a check-in
+        attendance = Attendance.objects.get(employee=employee)
+        self.assertEqual(attendance.status, Attendance.Status.CHECK_IN)
+
+    @patch('apps.employee.models.get_id_card_photo')
+    def test_second_scan_of_the_day_checks_out(self, mock_get_id_card):
+        """Test that a scan after an earlier check-in the same day is a check-out"""
+        mock_get_id_card.return_value = ContentFile(b'fake_id_card_data')
+        employee = Employee.objects.create(
+            first_name='Jane',
+            last_name='Doe',
+            designation='Designer',
+            email='jane.doe@example.com',
+            phone='1234567890',
+            photo=self.create_test_image_file()
         )
+
+        # An earlier check-in at 09:00, scanned again at 12:00 the same day
+        noon = timezone.now().replace(hour=12, minute=0, second=0, microsecond=0)
+        check_in = Attendance.objects.create(
+            employee=employee, status=Attendance.Status.CHECK_IN
+        )
+        Attendance.objects.filter(pk=check_in.pk).update(
+            created_at=noon - timedelta(hours=3)
+        )
+
+        self.client.login(username='testuser', password='testpass123')
+        with patch('apps.attendance.views.timezone.now', return_value=noon):
+            response = self.client.post(
+                reverse('attendance'),
+                {'text': 'jane.doe@example.com'}
+            )
+
+        data = json.loads(response.content)
+        self.assertTrue(data['success'])
+        self.assertEqual(data['message'], 'Checked out successfully')
+        self.assertEqual(data['status'], Attendance.Status.CHECK_OUT)
+        self.assertEqual(Attendance.objects.filter(employee=employee).count(), 2)
+
+    @patch('apps.employee.models.get_id_card_photo')
+    def test_scan_within_a_minute_is_rejected(self, mock_get_id_card):
+        """Test that a repeated scan within one minute does not add a record"""
+        mock_get_id_card.return_value = ContentFile(b'fake_id_card_data')
+        employee = Employee.objects.create(
+            first_name='Sam',
+            last_name='Lee',
+            designation='Engineer',
+            email='sam.lee@example.com',
+            phone='1234567890',
+            photo=self.create_test_image_file()
+        )
+
+        self.client.login(username='testuser', password='testpass123')
+        self.client.post(reverse('attendance'), {'text': 'sam.lee@example.com'})
+        response = self.client.post(
+            reverse('attendance'),
+            {'text': 'sam.lee@example.com'}
+        )
+
+        data = json.loads(response.content)
+        self.assertFalse(data['success'])
+        self.assertIn('less than a minute ago', data['message'])
+        self.assertEqual(Attendance.objects.filter(employee=employee).count(), 1)
 
     def test_attendance_view_post_empty_qr(self):
         """Test posting empty QR code data"""
