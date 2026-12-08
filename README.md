@@ -3,7 +3,8 @@
 An employee attendance system where staff check in by scanning the QR code on their ID card. Each employee gets an auto-generated ID card, a shared kiosk account scans the cards with the device camera, and admins review attendance in the Django admin. Built with Django and Tailwind CSS.
 
 ## Features
-* Employees can mark their attendance by scanning a QR code.
+* Employees check in and out by scanning the QR code on their ID card. The first scan of the day is a check-in and the next one is a check-out.
+* A repeated scan within one minute is ignored, so holding the card in front of the camera does not create duplicates.
 * Admins can view the attendance of all employees.
 * Admins can add new employees.
 * Admins can view the attendance of a specific employee.
@@ -11,29 +12,28 @@ An employee attendance system where staff check in by scanning the QR code on th
 * Admins can download the ID cards of all employees.
 
 ## TODO
-* Add the ability to allow CHECK-IN and CHECK-OUT. Currently, the system set status to UNKNOWN.
 * Attendance report for a specific employee.
 * Add the ability to generate a report for a specific date range.
 
 ## Screenshots
 Auto-generated ID Card
 
-<img src="https://i.postimg.cc/qMXVP9dX/image.png" width="200">
+<img src="docs/screenshots/id-card.png" alt="Auto-generated employee ID card with a QR code" width="200">
 
 Attendance account login
-![image](https://i.postimg.cc/MH2N4YPF/image.png)
+![Login page for the attendance account](docs/screenshots/attendance-login.png)
 
 Mark Attendance
-![image](https://i.postimg.cc/9F2sYJq4/image.png)
+![Camera view scanning an ID card QR code](docs/screenshots/mark-attendance.png)
 
 Attendance Marked
-![image](https://i.postimg.cc/3xJ6PN1Y/image.png)
+![Confirmation shown after attendance is marked](docs/screenshots/attendance-marked.png)
 
 Employee List
-![image](https://i.postimg.cc/28CXZyPh/image.png)
+![Employee list in the admin](docs/screenshots/employee-list.png)
 
 Attendance List
-![image](https://i.postimg.cc/GpTMCyyw/image.png)
+![Attendance list in the admin](docs/screenshots/attendance-list.png)
 
 ## Installation
 Tested on Python 3.11
@@ -67,19 +67,30 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-6. Run the migrations
+6. Create your settings file
+```bash
+cp .env.example .env
+```
+Set `SECRET_KEY`, `DEBUG` and `ALLOWED_HOSTS` in `.env`. The AWS settings are optional. Without them, photos and ID cards are stored locally in `media/`.
+
+7. Run the migrations
 ```bash
 python manage.py migrate
 ```
 
-7. Create a superuser
+8. Create a superuser
 ```bash
 python manage.py createsuperuser
 ```
 
-8. Run the development server
+9. Run the development server
 ```bash
 python manage.py runserver
+```
+
+## Running the tests
+```bash
+python manage.py test
 ```
 
 ## Add Attendance account
