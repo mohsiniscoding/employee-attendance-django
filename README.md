@@ -1,9 +1,6 @@
-[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/mohsinraza)
-
-
 # Employee Attendance System
 
-This is a simple employee attendance system that allows employees to mark their attendance by scanning a QR code. The system is built using Django and Tailwind CSS.
+An employee attendance system where staff check in by scanning the QR code on their ID card. Each employee gets an auto-generated ID card, a shared kiosk account scans the cards with the device camera, and admins review attendance in the Django admin. Built with Django and Tailwind CSS.
 
 ## Features
 * Employees can mark their attendance by scanning a QR code.
@@ -23,7 +20,7 @@ Auto-generated ID Card
 
 <img src="https://i.postimg.cc/qMXVP9dX/image.png" width="200">
 
-Attenance account login
+Attendance account login
 ![image](https://i.postimg.cc/MH2N4YPF/image.png)
 
 Mark Attendance
@@ -112,7 +109,12 @@ We need to create an account for the Attendance app to mark attendance. To do th
 4. Use the search bar to search for a specific employee by name or email
 
 ## License
-This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](LICENSE).
+
+## Support
+If this project saved you some time, you can buy me a coffee.
+
+[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/mohsinraza)
 
 ## Author
 [Mohsin Raza] mohsin.doer@gmail.com
